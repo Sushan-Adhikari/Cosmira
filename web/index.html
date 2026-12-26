@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cosmira: turn the solar system by hand</title>
+<meta name="description" content="A working model of the solar system. Drag Earth around the Sun to change the date, and see the planets, comets and 2,557 hazardous asteroids where they really are.">
+<link rel="icon" href="logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <div class="side">
+    <h1><img src="logo.svg" alt="" width="44" height="44">Cosmira</h1>
+    <p class="lead">Where the planets are on</p>
+    <p id="date" aria-live="off"></p>
+    <p id="hint">Drag Earth, or the ring of months, to change the date.</p>
+    <div class="row"><button id="play">Play</button><button id="today">Today</button><label class="pick">Date <input type="date" id="pick" min="2000-01-01" max="2065-12-31"></label></div>
+    <fieldset><legend>See as far as</legend>
+      <label><input type="radio" name="far" value="1.75" checked><span>Mars</span></label><label><input type="radio" name="far" value="5.6"><span>Jupiter</span></label><label><input type="radio" name="far" value="31"><span>Neptune</span></label></fieldset>
+    <label class="swarm"><input type="checkbox" id="swarm" checked> Show the 2,557 asteroids NASA calls potentially hazardous</label>
+    <section id="about" aria-live="polite">
+      <label for="who" class="hidden">Look at</label><select id="who"></select>
+      <dl id="facts"></dl>
+      <p id="story"></p>
+    </section>
+  </div>
+  <canvas id="sky" tabindex="0" role="slider" aria-label="Date. Arrow keys move one day, Page Up and Page Down one month." aria-valuemin="2000" aria-valuemax="2065"></canvas>
+</main>
+<section class="days">
+  <h2>Days worth a visit</h2>
+  <div id="days"></div>
+  <p>Distances are from the centre of Earth. The Moon is about 384,000 km away. The list has every asteroid known to be larger than about 140 m that comes closer than that between 2000 and 2065.</p>
+</section>
+<section class="quiz">
+  <h2>Six questions</h2>
+  <div id="quiz" aria-live="polite"></div>
+</section>
+<section class="more">
+  <h2>What is real here</h2>
+  <p>The positions come from orbits published by NASA's Jet Propulsion Laboratory. Distances between orbits are to scale. The Sun, the planets and the asteroids are drawn far too large, because at this scale you could not see them.</p>
+  <p>“Potentially hazardous” does not mean that an asteroid will hit us. It means that its orbit comes within 7.5 million km of Earth's, and that it is bright enough to be larger than about 140 m.</p>
+  <p>We made the first Cosmira in a weekend, at the NASA Space Apps Challenge in October 2024. Its planets moved in plain circles, and a small neural network guessed which asteroids were hazardous. It got all 37 test asteroids right, but that proved little: hazardous is defined by the rule above, so no guessing is needed. This version shows the asteroids on NASA’s own list.</p>
+</section>
+<footer>Made in October 2024 by Santosh Yadav, Sushan Adhikari, Sunidhi Sharma and Rista Shrestha. Rebuilt in 2026 by Sushan Adhikari. <a href="https://github.com/Sushan-Adhikari/Cosmira">Code and tests</a></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
