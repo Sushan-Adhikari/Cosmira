@@ -30,6 +30,7 @@ function ring(o, colour, width, dash = []) {
 
 function draw(time) {
   waiting = false;
+  if (!size.r) return;
   if (playing) {
     const days = Math.min(100, time - last) / 1000 * { 1.75: 25, 5.6: 150, 31: 1000 }[far];
     now += days; if (now >= LAST) { now = LAST; play(false); }
@@ -148,6 +149,7 @@ for (const [kind, title] of [['planet', 'Planets'], ['comet', 'Comets'], ['aster
 $('who').onchange = () => choose($('who').value);
 function fit() {
   const b = canvas.getBoundingClientRect(), all = Math.min(b.width, b.height) / 2 - 2, band = Math.max(24, all * 0.085);
+  if (all < 60) return; // the page has not been laid out yet
   canvas.width = b.width * devicePixelRatio; canvas.height = b.height * devicePixelRatio;
   size = { w: b.width, h: b.height, x: b.width / 2, y: b.height / 2, r: all - band, band }; ask();
 }
