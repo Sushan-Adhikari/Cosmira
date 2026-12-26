@@ -26,7 +26,7 @@ The orbits come from NASA's Jet Propulsion Laboratory, one set a year from 2000 
 | Named asteroids | 432 | 13,000 km | 1,050,000 km (Nereus, 2060, just after it passes Earth) |
 | Comets | 48 | 24,000 km | 356,000 km (Churyumov-Gerasimenko, 2020) |
 
-For comparison, Earth is 150 million km from the Sun, so even the largest error is about 2 pixels on the closest view.
+For comparison, Earth is 150 million km from the Sun, so even the largest error is less than 2 pixels on the closest view.
 
 - Each of the 2,503 asteroids without a name has only one set of elements, from June 2026. Their positions get less exact the further you go from that year, and I have not measured by how much.
 - Sizes are not to scale. Distances between the orbits are.
