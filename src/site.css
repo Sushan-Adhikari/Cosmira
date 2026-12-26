@@ -1,0 +1,13 @@
+/* shared by every page: the dark bar on top, and the pages about each planet */
+* { box-sizing: border-box; }
+body { margin: 0; background: #000; color: #fff; font-family: Roboto, sans-serif; }
+.top { background: #141212; display: flex; justify-content: space-between; align-items: center; padding: 0.75rem clamp(1rem, 4vw, 4rem) 0.75rem 1.5rem; font: 400 16px/1.4 Roboto, sans-serif; position: relative; z-index: 20; }
+.top img { display: block; }
+.top ul { display: flex; list-style: none; margin: 0; padding: 0; }
+.top li + li { border-left: 1px solid #fff; }
+.top li a { color: #fff; text-decoration: none; padding: 0.15rem clamp(0.6rem, 1.6vw, 1.4rem); display: block; }
+.top li a:hover { color: #b3b3b3; }
+.top li a[aria-current] { color: #ffb14a; }
+:focus-visible { outline: 3px solid #ffb14a; outline-offset: 3px; }
+button { font: inherit; cursor: pointer; }
+@media (max-width: 640px) { .top { flex-direction: column; gap: 0.5rem; padding: 0.6rem 0.5rem; } .top img { width: 44px; height: 44px; } .top ul { flex-wrap: wrap; justify-content: center; font-size: 15px; } }

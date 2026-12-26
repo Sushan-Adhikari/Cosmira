@@ -2,8 +2,8 @@
 
     python tools/fetch.py
 
-Writes web/data/bodies.json (orbital elements once a year, from Horizons), web/data/swarm.json (every potentially hazardous
-asteroid in the Small-Body Database, one set of elements each), web/data/passes.json (approaches closer than the Moon)
+Writes public/orbits/data/bodies.json (orbital elements once a year, from Horizons), public/orbits/data/swarm.json (every potentially hazardous
+asteroid in the Small-Body Database, one set of elements each), public/orbits/data/passes.json (approaches closer than the Moon)
 and tests/horizons.json (positions between those dates, never shown in the app). About 140 requests, one at a time.
 """
 import json
@@ -67,10 +67,10 @@ def main():
         checks[name] = places(command)
         print(name, len(bodies[-1]["elements"]), flush=True)
     write = lambda path, data: (ROOT / path).write_text(json.dumps(data, separators=(",", ":"), ensure_ascii=False) + "\n")
-    write("web/data/bodies.json", {"columns": ["epoch", "e", "q", "i", "node", "peri", "tp"], "bodies": bodies})
-    write("web/data/swarm.json", {"columns": ["e", "q", "i", "node", "peri", "tp", "H", "moid"], "rows": [[number(a[k], 5 if k in ("e", "q", "moid") else 3) for k in ("e", "q", "i", "om", "w", "tp", "H", "moid")] for a in asteroids if not a["name"]]})
+    write("public/orbits/data/bodies.json", {"columns": ["epoch", "e", "q", "i", "node", "peri", "tp"], "bodies": bodies})
+    write("public/orbits/data/swarm.json", {"columns": ["e", "q", "i", "node", "peri", "tp", "H", "moid"], "rows": [[number(a[k], 5 if k in ("e", "q", "moid") else 3) for k in ("e", "q", "i", "om", "w", "tp", "H", "moid")] for a in asteroids if not a["name"]]})
     passes = get("https://ssd-api.jpl.nasa.gov/cad.api", {"date-min": FROM, "date-max": TO, "dist-max": "1LD", "h-max": "22", "sort": "date", "fullname": "true"})
-    write("web/data/passes.json", [{"name": re.sub(r"\s+", " ", p["fullname"]).strip(), "date": p["cd"], "jd": number(p["jd"], 4), "km": round(float(p["dist"]) * 149597870.7), "speed": number(p["v_rel"], 1), "H": number(p["h"], 2)} for p in (dict(zip(passes["fields"], row)) for row in passes["data"])])
+    write("public/orbits/data/passes.json", [{"name": re.sub(r"\s+", " ", p["fullname"]).strip(), "date": p["cd"], "jd": number(p["jd"], 4), "km": round(float(p["dist"]) * 149597870.7), "speed": number(p["v_rel"], 1), "H": number(p["h"], 2)} for p in (dict(zip(passes["fields"], row)) for row in passes["data"])])
     write("tests/horizons.json", checks)
 
 

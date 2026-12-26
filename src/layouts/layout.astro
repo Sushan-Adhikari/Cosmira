@@ -1,0 +1,30 @@
+---
+import "../site.css";
+const { title, bodyClass = "", description = "Explore the solar system: a 3D model, a page for every planet, and a quiz." } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const links = [["Home", ""], ["Explore", "explore/"], ["Spaces", "space/sun/"], ["Quiz", "quiz/"], ["Real orbits", "orbits/"]];
+const here = Astro.url.pathname.replace(/\/?$/, "/");
+const open = (to: string) => (to.startsWith("space/") ? here.startsWith(base + "space/") : here === base + to);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title ? `${title} | Cosmira` : "Cosmira: explore the solar system"}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href={`${base}favicon.png`} />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+  </head>
+  <body class={bodyClass}>
+    <nav class="top">
+      <a href={base}><img src={`${base}media/logo.webp`} alt="Cosmira" width="64" height="64" /></a>
+      <ul>
+        {links.map(([name, to]) => <li><a href={base + to} aria-current={open(to) ? "page" : undefined}>{name}</a></li>)}
+      </ul>
+    </nav>
+    <slot />
+  </body>
+</html>

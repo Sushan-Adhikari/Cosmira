@@ -1,0 +1,72 @@
+---
+import Layout from "../layouts/layout.astro";
+---
+
+<Layout title="Quiz">
+  <main id="quiz">
+    <h1>Space Quiz</h1>
+    <p id="timer"></p>
+    <div id="question" aria-live="polite"></div>
+    <button id="next">Next question</button>
+  </main>
+</Layout>
+
+<style is:global>
+  #quiz { max-width: 50rem; margin: 2.5rem auto; width: calc(100% - 2rem); padding: 2rem clamp(1rem, 5vw, 3.5rem); border: 2px solid #2b2828; border-radius: 10px; font-size: 1.15rem; line-height: 1.45; }
+  #quiz h1 { margin: 0; text-align: center; font-size: 2rem; } #timer { text-align: center; color: #b9b4b4; margin: 0.5rem 0 2rem; font-variant-numeric: tabular-nums; }
+  #quiz h2 { font-size: 1.5rem; font-weight: 500; margin: 0 0 1.25rem; text-wrap: balance; }
+  #quiz label { display: flex; gap: 0.8rem; align-items: center; padding: 0.7rem 1rem; border-radius: 99px; cursor: pointer; } #quiz label:hover { background: #1f1c1c; } #quiz input { accent-color: #ffb14a; width: 1.15rem; height: 1.15rem; flex: none; }
+  #quiz label.right { background: #1d4a22; } #quiz label.wrong { background: #5a211a; } #quiz .why { margin: 1.25rem 0 0; } #quiz button { display: block; margin: 1.75rem auto 0; background: #2b2828; color: #fff; font-weight: 700; border: 0; border-radius: 99px; padding: 0.85rem 1.75rem; } #quiz button:hover { background: #ffb14a; color: #000; }
+</style>
+
+<script>
+  const quiz: [string, string[], number, string][] = [
+    ["If the planets held a dance-off, which one could spin the fastest?", ["Jupiter, once round in under ten hours", "Venus, the slow dancer", "Mars, always warming up", "Mercury, all speed and no spin"], 0, "Jupiter turns once in 9 hours 56 minutes, although it is the largest. Venus needs 243 Earth days."],
+    ["Neptune takes its time. How long is one lap around the Sun?", ["12 Earth years", "84 Earth years", "165 Earth years", "It never bothers to finish"], 2, "165 years. Since we found it in 1846 it has finished one lap, in 2011."],
+    ["If asteroids had an address, most of them would live between…", ["Earth and the Moon", "Mars and Jupiter", "Saturn and Uranus", "the sofa cushions"], 1, "The main asteroid belt lies between Mars and Jupiter."],
+    ["You want the hottest dance floor. Which planet do you book?", ["Mercury, closest to the Sun", "Venus, under a thick blanket of air", "Mars, the red one", "Jupiter, the big one"], 1, "Venus is about 465 °C everywhere, day and night, because its air traps the heat."],
+    ["Which way does a comet's tail point?", ["Behind it, like a cape", "Towards the Sun", "Away from the Sun", "Towards whoever is looking"], 2, "Sunlight and the wind of particles from the Sun push the tail outwards. On the way home a comet flies tail first."],
+    ["Who wins gold for the fastest orbit in the Orbital Olympics?", ["Mercury", "Earth", "Saturn", "Neptune"], 0, "Mercury moves at about 170,500 km/h and finishes a year in 88 days."],
+    ["Saturn's rings are mostly made of…", ["gas", "ice", "gold", "lost luggage"], 1, "They are pieces of water ice with some rock and dust, from tiny grains to the size of a house."],
+    ["What does “potentially hazardous asteroid” mean?", ["It will hit Earth", "It is large and its orbit comes near ours", "It is on fire", "It has a bad temper"], 1, "It is a warning to keep watching. None of the listed asteroids is known to be on its way to hit us."],
+  ];
+  const question = document.getElementById("question")!, next = document.getElementById("next")!, timer = document.getElementById("timer")!;
+  let at = 0, score = 0, left = 120, answered = false, over = false;
+  const make = (tag: string, text = "", className = "") => Object.assign(document.createElement(tag), { textContent: text, className });
+
+  function show() {
+    const [text, options] = quiz[at];
+    answered = false;
+    question.replaceChildren(make("h2", `${at + 1}. ${text}`), ...options.map((o, k) => {
+      const label = make("label"), input = Object.assign(document.createElement("input"), { type: "radio", name: "answer", value: String(k) });
+      label.append(input, o);
+      return label;
+    }));
+    next.textContent = "Check";
+  }
+  function check() {
+    const chosen = question.querySelector<HTMLInputElement>("input:checked");
+    if (!chosen) return;
+    const [, , right, why] = quiz[at], labels = question.querySelectorAll("label"), k = Number(chosen.value);
+    answered = true;
+    if (k === right) score++; else labels[k].classList.add("wrong");
+    labels[right].classList.add("right");
+    question.querySelectorAll("input").forEach((i) => (i.disabled = true));
+    question.append(make("p", why, "why"));
+    next.textContent = at + 1 < quiz.length ? "Next question" : "See your score";
+  }
+  function finish(late = false) {
+    over = true;
+    const share = score / quiz.length;
+    question.replaceChildren(make("h2", `${late ? "Time is up. " : ""}You got ${score} out of ${quiz.length}.`), make("p", share >= 0.8 ? "Excellent work, space explorer!" : share >= 0.5 ? "You are on your way to becoming a space expert." : "Your space journey is just beginning. The Spaces pages have all the answers."));
+    timer.textContent = "";
+    next.textContent = "Play again";
+  }
+  function start() { at = score = 0; left = 120; over = false; show(); tick(); }
+  function tick() { timer.textContent = `Time left: ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`; }
+  next.addEventListener("click", () => {
+    if (over) start(); else if (!answered) check(); else if (++at < quiz.length) show(); else finish();
+  });
+  setInterval(() => { if (over) return; left--; if (left < 0) finish(true); else tick(); }, 1000);
+  start();
+</script>

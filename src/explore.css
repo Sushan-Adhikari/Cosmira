@@ -1,0 +1,23 @@
+/* what the 3D view needs on top of the original styles */
+body { overflow: hidden; }
+#stage { position: absolute; inset: 88px 0 0; overflow: hidden; }
+#stage #universe { width: 100%; }
+.asteroid { left: 50%; top: 50%; }
+#asteroid-belt { transform: none; border: 0; }
+#asteroid-belt .asteroids { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+#music, #read { display: block; width: fit-content; margin: 1.1rem 0 0; padding: 0.5rem 1rem; border: 2px solid #fff6; border-radius: 99px; background: none; color: #fff; font: 400 15px Roboto, sans-serif; text-decoration: none; }
+#music:hover, #read:hover, #music[aria-pressed="true"] { background: #fff; color: #000; }
+#stage #data { top: auto; bottom: 0; }
+/* the belt lies flat in the plane of the orbits; it only fits the stretched view */
+.scale-s #asteroid-belt, .scale-d #asteroid-belt { display: none; }
+@media (max-width: 999px) {
+  #stage { inset: 97px 0 0; }
+  #stage #data { left: 0; width: 100%; margin: 0; padding: 0.5rem; display: flex; flex-wrap: wrap; justify-content: center; background: none; }
+  #stage #data a { font-size: 16px; padding: 8px 10px; }
+  #stage #controls { position: absolute; right: 0; left: 0; top: 0; margin: 0; padding: 0.9rem 1rem; background: none; display: grid; grid-template-columns: repeat(3, auto); gap: 1rem 0.75rem; justify-content: space-between; align-items: center; }
+  #stage #controls label { margin: 0; min-width: 100px; } #stage #controls label span { font-size: 15px; margin-left: 30px; } #stage #controls input { margin: 0; }
+  #stage #music, #stage #read { margin: 0; }
+  #stage #controls .set-view { order: 1; } #stage #controls .set-zoom { order: 2; } #stage #music { order: 3; } #stage #read { order: 7; grid-column: 1 / -1; }
+  #stage #controls label:has([type="radio"]) { order: 5; min-width: 0; }
+  #stage dl.infos dd:after { font-size: 16px; }
+}

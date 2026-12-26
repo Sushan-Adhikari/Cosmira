@@ -1,24 +1,50 @@
-<img src="web/logo.svg" width="56" alt="">
+<img src="public/media/logo.webp" width="72" alt="">
 
 # Cosmira
 
-A working model of the solar system that you turn by hand. Drag Earth around the Sun and the date changes with it, along with the planets, six comets and every asteroid that NASA calls potentially hazardous.
+Explore the solar system in the browser: a moving 3D model, a page for every planet with its sound, and a quiz. We made it at the NASA Space Apps Challenge in Nepal in October 2024, where it won the People's Choice Award.
 
 **[Open Cosmira](https://sushan-adhikari.github.io/Cosmira/)**
 
-![The inner planets on 26 December 2026 inside a ring of months, with Earth pointing at December](screenshot.png)
+![The 3D view: planets on their orbits around the Sun, with Earth's speed](screenshot.png)
 
 ## How to use it
 
-- **Drag** Earth, or the ring of months, to move through time. Drag Jupiter and time moves at Jupiter's pace. You can also press **Play**, type a date, or use the arrow keys.
-- **See as far as** Mars, Jupiter or Neptune.
-- **Select** any planet, comet or named asteroid to see its path, its distance and a short note.
-- **Days worth a visit** jumps to real events, such as Apophis passing 38,000 km from Earth's centre on 13 April 2029.
-- **Six questions** is a quiz. After each answer, "Show me" sets the model to show why.
+- **Explore** shows the planets moving around the Sun. Choose one at the bottom. On the right, switch between 3D and 2D, zoom in on the chosen planet, and compare **speed**, **size** or **distance**. There is also music.
+- **Spaces** has a page for the Sun, each planet and comets, with a NASA photo, the main facts and a sound. On the Earth page you can decide which asteroids are hazardous and check any other asteroid.
+- **Quiz** has eight questions and two minutes on the clock.
+- **Real orbits** shows where everything really is on any day from 2000 to 2065. Drag Earth around the Sun to change the date.
 
-## How right is it?
+| A planet page | Real orbits |
+|---|---|
+| ![Jupiter, with facts and a button to listen](docs/jupiter.png) | ![The inner planets inside a ring of months](docs/real-orbits.png) |
 
-The orbits come from NASA's Jet Propulsion Laboratory, one set a year from 2000 to 2066 for each planet, comet and named asteroid. The page works out the positions in between by solving Kepler's equation. `make test` compares the result with positions that JPL's Horizons system gives for dates about halfway between those sets, where the error is largest:
+## Run it yourself
+
+You need Node 22.12 or newer.
+
+```bash
+git clone --depth 1 https://github.com/Sushan-Adhikari/Cosmira && cd Cosmira
+npm install
+npm run dev      # then open http://localhost:4321/Cosmira/
+npm test         # checks the orbits against NASA/JPL
+npm run build    # writes the finished site to dist/
+```
+
+The site is made with [Astro](https://astro.build) and plain CSS and JavaScript. Every push to `main` is tested, built and published by GitHub Actions.
+
+```
+src/pages/            Home, Explore, Spaces and Quiz
+src/data/space.ts     the texts and facts
+src/style.css         the 3D model
+public/orbits/        Real orbits (no build step); orbit.js has the astronomy
+tools/                download orbits from JPL, cut the planets out of NASA's photos
+legacy/               the neural network from 2024
+```
+
+## How right are the real orbits?
+
+The orbits come from NASA's Jet Propulsion Laboratory, one set a year for each planet, comet and named asteroid. The page works out the positions in between by solving Kepler's equation. `npm test` compares the result with positions from JPL's Horizons system for dates about halfway between those sets, where the error is largest:
 
 | | Checks | Usually off by | At most |
 |---|---|---|---|
@@ -26,32 +52,21 @@ The orbits come from NASA's Jet Propulsion Laboratory, one set a year from 2000 
 | Named asteroids | 432 | 13,000 km | 1,050,000 km (Nereus, 2060, just after it passes Earth) |
 | Comets | 48 | 24,000 km | 356,000 km (Churyumov-Gerasimenko, 2020) |
 
-For comparison, Earth is 150 million km from the Sun, so even the largest error is less than 2 pixels on the closest view.
+Earth is 150 million km from the Sun, so even the largest error is less than 2 pixels on the closest view.
 
 - Each of the 2,503 asteroids without a name has only one set of elements, from June 2026. Their positions get less exact the further you go from that year, and I have not measured by how much.
-- Sizes are not to scale. Distances between the orbits are.
-- The model ignores Earth's pull on asteroids that come very close. For the exact moments of those visits the page shows JPL's own distance.
+- The 3D model in Explore is not a map. Its planets move in circles from the same start each time, with speeds and sizes adjusted so that you can see them.
 
-## Run it yourself
+## What changed since the hackathon
 
-```bash
-git clone --depth 1 https://github.com/Sushan-Adhikari/Cosmira && cd Cosmira
-make serve    # http://localhost:8018, needs only Python 3
-make test     # needs Node 20 or newer
-make data     # downloads the orbits again from JPL, a few minutes
-```
+I repaired the project in December 2026. The look and the pages are ours from 2024.
 
-There is nothing to install or build. `web/orbit.js` holds the astronomy, `web/app.js` the page, and `tools/fetch.py` says exactly which data is used.
-
-## The hackathon version
-
-We made the first Cosmira at the NASA Space Apps Challenge in Nepal, on 5 and 6 October 2024. It is in [`legacy/`](legacy). Looking at it again two years later:
-
-- The planets moved in plain circles that did not follow any date.
-- A small neural network guessed which asteroids were hazardous. Its 100% accuracy came from 37 test asteroids. Only 11 of all 185 in the data were hazardous, so always answering "no" would have scored about 94%. There was also nothing to predict, because hazardous is defined by a rule: the orbit comes within 0.05 au of Earth's, and the brightness (H) is 22 or brighter. Of the 2,557 asteroids on NASA's list today, 2,525 meet that rule exactly and the other 32 are slightly fainter.
-- The quiz stopped at the third question, because of a bug.
-- The comet page gave Hale-Bopp a period of 2,533 days. It is about 2,400 years.
+- **The quiz stopped at the third question** because of a bug. It now runs to the end, and every answer is a fact with an explanation.
+- **Some pictures were wrong.** The one on the Uranus page was Triton, a moon of Neptune. All planets now have real NASA photos.
+- **Some facts were wrong.** Hale-Bopp takes about 2,400 years to go round the Sun, not 2,533 days.
+- **The neural network is gone.** It guessed which asteroids were hazardous, and scored 100% on 37 test asteroids. Only 11 of all 185 were hazardous, so always answering "no" would have scored about 94%. There was also nothing to predict: NASA defines hazardous by a rule, and the site now uses that rule. The notebook is in [`legacy/`](legacy).
+- **It loads faster.** Pictures, sounds and video shrank from about 100 MB to under 10 MB, and the site needs one package instead of twelve.
 
 ## Credits
 
-Santosh Yadav, Sushan Adhikari, Sunidhi Sharma and Rista Shrestha made the 2024 version. Sushan Adhikari rebuilt it in December 2026. Orbits, close approaches and test positions: NASA/JPL [Small-Body Database](https://ssd.jpl.nasa.gov/tools/sbdb_query.html) and [Horizons](https://ssd.jpl.nasa.gov/horizons/). This is a student project and is not connected to NASA.
+Santosh Yadav, Sushan Adhikari, Sunidhi Sharma and Rista Shrestha made Cosmira in October 2024. Sushan Adhikari repaired it and added Real orbits in December 2026. [THIRD_PARTY.md](THIRD_PARTY.md) lists the work of others that it uses. This is a student project and is not connected to NASA.

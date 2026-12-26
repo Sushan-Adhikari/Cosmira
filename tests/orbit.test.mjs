@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { MASS, at, between, closest, hazardous, kepler, orbit, place, toDate, toJd } from '../web/orbit.js';
+import { MASS, at, between, closest, hazardous, kepler, orbit, place, toDate, toJd } from '../public/orbits/orbit.js';
 
 const read = f => JSON.parse(readFileSync(new URL(`../${f}`, import.meta.url)));
-const { bodies } = read('web/data/bodies.json'), swarm = read('web/data/swarm.json').rows, passes = read('web/data/passes.json'), truth = read('tests/horizons.json');
+const { bodies } = read('public/orbits/data/bodies.json'), swarm = read('public/orbits/data/swarm.json').rows, passes = read('public/orbits/data/passes.json'), truth = read('tests/horizons.json');
 const where = (body, jd) => place(orbit(body.elements[closest(body.elements, jd)].slice(1), MASS[body.name]), jd);
 const AU = 149597870.7;
 

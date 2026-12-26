@@ -1,0 +1,86 @@
+---
+import "../style.css";
+import "../asteriod.css";
+import "../explore.css";
+import Layout from "../layouts/layout.astro";
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const planets = ["Mercury", "Venus", "Earth", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune"];
+const photo = (name: string) => (name === "Saturn" ? undefined : `background-image:url(${base}media/planets/${name.toLowerCase()}.webp)`);
+---
+
+<Layout title="Explore" bodyClass="opening hide-UI view-2D zoom-large data-close controls-close">
+  <div id="stage">
+    <div id="data">
+      {["Sun", ...planets].map((name) => <a class={name.toLowerCase() + (name === "Earth" ? " active" : "")} title={name} href="#">{name}</a>)}
+    </div>
+    <div id="controls">
+      <label class="set-view"><input type="checkbox" aria-label="See it from above" /></label>
+      <label class="set-zoom"><input type="checkbox" aria-label="Follow the chosen planet" /></label>
+      <label><input type="radio" class="set-speed" name="scale" checked /><span>Speed</span></label>
+      <label><input type="radio" class="set-size" name="scale" /><span>Size</span></label>
+      <label><input type="radio" class="set-distance" name="scale" /><span>Distance</span></label>
+      <button id="music" aria-pressed="false">Music</button>
+      <a id="read" href={`${base}space/earth/`}>About Earth</a>
+    </div>
+    <div id="universe" class="scale-stretched set-speed">
+      <div id="galaxy">
+        <div id="solar-system" class="earth">
+          <div id="asteroid-belt" class="orbit"><div class="asteroids"></div></div>
+          {planets.map((name) => (
+            <div id={name.toLowerCase()} class="orbit">
+              <div class="pos">
+                {name === "Earth" && <div class="orbit"><div class="pos"><div class="moon"></div></div></div>}
+                <div class="planet" style={photo(name)}>
+                  {name === "Saturn" && <div class="ring"></div>}
+                  <dl class="infos"><dt>{name}</dt><dd><span></span></dd></dl>
+                </div>
+              </div>
+            </div>
+          ))}
+          <div id="sun" style={photo("Sun")}><dl class="infos"><dt>Sun</dt><dd><span></span></dd></dl></div>
+        </div>
+      </div>
+    </div>
+    <audio id="song" src={`${base}media/sounds/space.mp3`} loop preload="none"></audio>
+  </div>
+</Layout>
+
+<script>
+  const body = document.body, by = (id: string) => document.getElementById(id)!;
+  const universe = by("universe"), system = by("solar-system"), read = by("read") as HTMLAnchorElement, song = by("song") as HTMLAudioElement, music = by("music");
+
+  // the asteroid belt: a full ring of small rocks, spread over its width
+  const belt = document.querySelector(".asteroids")!;
+  for (let i = 0; i < 260; i++) {
+    const rock = document.createElement("div"), turn = Math.random() * 2 * Math.PI, far = 40 + Math.random() * 5;
+    rock.className = "asteroid";
+    rock.style.left = `${Math.cos(turn) * far}em`;
+    rock.style.top = `${Math.sin(turn) * far}em`;
+    belt.append(rock);
+  }
+
+  const toggle = (...names: string[]) => names.forEach((n) => body.classList.toggle(n));
+  document.querySelector(".set-view input")!.addEventListener("change", () => toggle("view-3D", "view-2D"));
+  document.querySelector(".set-zoom input")!.addEventListener("change", () => toggle("zoom-large", "zoom-close"));
+  for (const [button, view] of [[".set-speed", "scale-stretched set-speed"], [".set-size", "scale-s set-size"], [".set-distance", "scale-d set-distance"]])
+    document.querySelector(button)!.addEventListener("change", () => { universe.className = view; });
+  const links = [...document.querySelectorAll<HTMLAnchorElement>("#data a")];
+  for (const link of links) link.addEventListener("click", (e) => {
+    e.preventDefault();
+    const name = link.title.toLowerCase();
+    system.className = name;
+    links.forEach((l) => l.classList.toggle("active", l === link));
+    read.href = read.href.replace(/space\/\w+/, `space/${name}`);
+    read.textContent = `About ${name === "sun" ? "the Sun" : link.title}`;
+  });
+  music.addEventListener("click", () => {
+    song.volume = 0.4;
+    if (song.paused) song.play(); else song.pause();
+    music.setAttribute("aria-pressed", String(!song.paused));
+  });
+  requestAnimationFrame(() => setTimeout(() => {
+    body.classList.remove("view-2D", "opening");
+    body.classList.add("view-3D");
+    setTimeout(() => body.classList.remove("hide-UI"), 1200);
+  }, 100));
+</script>

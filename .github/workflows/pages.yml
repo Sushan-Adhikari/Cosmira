@@ -14,10 +14,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - run: make test
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm test
+      - run: npm audit --audit-level=high
+      - run: npm run build
       - uses: actions/upload-pages-artifact@v3
-        with: { path: web }
+        with: { path: dist }
   deploy:
     if: github.event_name != 'pull_request'
     needs: test

@@ -1,0 +1,62 @@
+{
+ "sun": {
+  "title": "The Sun by the Atmospheric Imaging Assembly of NASA's Solar Dynamics Observatory - 20100819.jpg",
+  "by": "NASA/SDO (AIA)",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:The_Sun_by_the_Atmospheric_Imaging_Assembly_of_NASA%27s_Solar_Dynamics_Observatory_-_20100819.jpg"
+ },
+ "mercury": {
+  "title": "Mercury in true color.jpg",
+  "by": "NASA/Johns Hopkins University Applied Physics Laboratory/Arizona State University",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Mercury_in_true_color.jpg"
+ },
+ "venus": {
+  "title": "PIA23791-Venus-RealAndEnhancedContrastViews-20200608 (cropped2).jpg",
+  "by": "NASA/JPL-Caltech",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:PIA23791-Venus-RealAndEnhancedContrastViews-20200608_(cropped2).jpg"
+ },
+ "earth": {
+  "title": "The Earth seen from Apollo 17.jpg",
+  "by": "NASA/Apollo 17 crew",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:The_Earth_seen_from_Apollo_17.jpg"
+ },
+ "mars": {
+  "title": "Mars Valles Marineris.jpeg",
+  "by": "NASA/USGS",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Mars_Valles_Marineris.jpeg"
+ },
+ "jupiter": {
+  "title": "Jupiter by Cassini-Huygens.jpg",
+  "by": "NASA/JPL/University of Arizona",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Jupiter_by_Cassini-Huygens.jpg"
+ },
+ "saturn": {
+  "title": "Saturn during Equinox.jpg",
+  "by": "NASA / JPL / Space Science Institute",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Saturn_during_Equinox.jpg"
+ },
+ "uranus": {
+  "title": "Uranus2.jpg",
+  "by": "NASA/JPL-Caltech",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Uranus2.jpg"
+ },
+ "neptune": {
+  "title": "Neptune Full.jpg",
+  "by": "NASA",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Neptune_Full.jpg"
+ },
+ "comet": {
+  "title": "Lspn comet halley.jpg",
+  "by": "NASA/W. Liller",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Lspn_comet_halley.jpg"
+ }
+}

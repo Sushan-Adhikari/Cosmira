@@ -1,0 +1,128 @@
+---
+import Layout from "../../layouts/layout.astro";
+import { space } from "../../data/space";
+import credits from "../../../public/media/credits.json";
+import { bodies } from "../../../public/orbits/data/bodies.json";
+import { hazardous, orbit, toDate, toJd } from "../../../public/orbits/orbit.js";
+
+export function getStaticPaths() {
+  return space.map((page) => ({ params: { slug: page.slug }, props: { page } }));
+}
+const { page } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const credit = credits[page.slug as keyof typeof credits];
+const body = (name: string) => bodies.find((b) => b.name === name)!;
+
+// how long each comet takes, and when it is next closest to the Sun, from its orbit on 1 January 2027
+const comets = page.slug !== "comet" ? [] : ["Encke", "Churyumov-Gerasimenko", "Tempel-Tuttle", "Halley", "Swift-Tuttle"].map((name) => {
+  const now = toJd(new Date("2027-01-01")), sets = body(name).elements;
+  const near = (jd: number) => orbit(sets.reduce((a, b) => (Math.abs(b[0] - jd) < Math.abs(a[0] - jd) ? b : a)).slice(1));
+  const next = (o: any) => o.tp + Math.max(0, Math.ceil((now - o.tp) * o.speed / (2 * Math.PI))) * ((2 * Math.PI) / o.speed);
+  let when = next(near(now));
+  when = next(near(when)); // once more, with the orbit it will have by then
+  return { name, years: (2 * Math.PI) / near(now).speed / 365.25, next: when < toJd(new Date("2066-01-01")) ? toDate(when).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" }) : `about ${toDate(when).getUTCFullYear()}` };
+});
+
+const rocks = page.slug !== "earth" ? [] : [
+  ...["Apophis", "Bennu", "Didymos"].map((name) => { const b: any = body(name); return { name, wide: b.diameter, H: b.brightness, gap: b.gap }; }),
+  { name: "2001 FO32", wide: 0.55, H: 17.51, gap: 0.00249 }, { name: "2019 OK", wide: null, H: 23.3, gap: 0.00025 }, { name: "1994 PC1", wide: 1.052, H: 16.58, gap: 0.00061 },
+].map((r) => ({ ...r, yes: hazardous(r.gap, r.H) }));
+const km = (au: number) => Number((au * 149597870.7).toPrecision(2)).toLocaleString("en");
+---
+
+<Layout title={page.name} description={page.text[0]}>
+  <div class="space">
+    <nav aria-label="Choose what to read about">
+      {space.map((s) => (
+        <a href={`${base}space/${s.slug}/`} aria-current={s === page ? "page" : undefined}><img src={`${base}media/planets/${s.slug}.webp`} alt="" width="28" height="28" class:list={{ wide: s.slug === "saturn" }} />{s.name}</a>
+      ))}
+    </nav>
+    <main>
+      <div class="intro">
+        <div>
+          <h1>{page.name}</h1>
+          {page.text.map((t) => <p>{t}</p>)}
+          {page.facts.length > 0 && <dl>{page.facts.map(([k, v]) => <><dt>{k}</dt><dd>{v}</dd></>)}</dl>}
+          {page.sound && (
+            <div class="sound"><button id="listen" aria-pressed="false">Listen to {page.name === "Sun" ? "the Sun" : page.name}</button>
+              <p>Space is silent. Recordings like this are made by turning radio waves and other measurements into sound.</p>
+              <audio id="audio" src={`${base}media/sounds/${page.slug}.mp3`} preload="none"></audio></div>
+          )}
+        </div>
+        <figure><img src={`${base}media/${page.slug}.webp`} alt={page.slug === "comet" ? "Halley's Comet with its tail, among stars" : page.name} /><figcaption>Photo: <a href={credit.page}>{credit.by}</a></figcaption></figure>
+      </div>
+      {comets.length > 0 && (
+        <section>
+          <h2>When do they come back?</h2>
+          <div class="scroll"><table>
+            <thead><tr><th>Comet</th><th>One trip round the Sun</th><th>Next closest to the Sun</th></tr></thead>
+            <tbody>{comets.map((c) => <tr><td>{c.name}</td><td>{c.years.toFixed(c.years < 10 ? 1 : 0)} years</td><td>{c.next}</td></tr>)}
+              <tr><td>Hale-Bopp</td><td>about 2,400 years</td><td>about 4400</td></tr></tbody>
+          </table></div>
+        </section>
+      )}
+      {rocks.length > 0 && (
+        <section>
+          <h2>Which of these asteroids are hazardous?</h2>
+          <p>NASA calls an asteroid potentially hazardous when its orbit comes within 7.5 million km of Earth's and it is bright enough to be larger than about 140 m. A brightness (H) of 22 is the limit, and a lower number is brighter. Decide for each one.</p>
+          <div class="scroll"><table>
+            <thead><tr><th>Asteroid</th><th>Brightness (H)</th><th>Closest its orbit comes to ours</th><th>Hazardous?</th></tr></thead>
+            <tbody>{rocks.map((r) => (
+              <tr data-yes={r.yes}><td>{r.name}</td><td>{r.H.toFixed(1)}</td><td>{km(r.gap)} km</td><td class="guess"><button>Yes</button><button>No</button></td></tr>
+            ))}</tbody>
+          </table></div>
+          <p id="lesson" hidden>2019 OK is the odd one out. It came closer than the Moon in July 2019, but it is too small to count. For the others, hazardous does not mean that they will hit us.</p>
+          <form id="check">
+            <h2>Check another asteroid</h2>
+            <label>Brightness (H)<input id="H" type="number" step="0.01" min="5" max="35" required /></label>
+            <label>Closest its orbit comes to ours, in million km<input id="gap" type="number" step="any" min="0" max="800" required /></label>
+            <button>Check</button><output id="answer"></output>
+            <p>You can look up both numbers in <a href="https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html">NASA's asteroid database</a>, as “absolute magnitude” and “Earth MOID” (1 au is 149.6 million km).</p>
+          </form>
+        </section>
+      )}
+    </main>
+  </div>
+</Layout>
+
+<style>
+  .space { display: grid; grid-template-columns: 15rem minmax(0, 1fr); font-size: 1.1rem; line-height: 1.55; min-height: calc(100vh - 88px); }
+  nav { background: #141212; padding: 1.25rem 1rem; }
+  nav a { display: flex; align-items: center; gap: 0.9rem; color: #fff; text-decoration: none; padding: 0.7rem 0.9rem; border-bottom: 1px solid #3a3636; }
+  nav a:hover { background: #2b2828; } nav a[aria-current] { background: #ffb14a; color: #000; font-weight: 500; }
+  nav img { border-radius: 50%; object-fit: cover; } nav img.wide { border-radius: 0; object-fit: contain; }
+  main { padding: clamp(1.25rem, 4vw, 3.5rem); }
+  .intro { display: grid; grid-template-columns: minmax(0, 34rem) minmax(12rem, 26rem); gap: 2rem 4rem; justify-content: space-between; align-items: center; }
+  h1 { font-size: 3rem; line-height: 1.1; margin: 0 0 1rem; } h2 { font-size: 1.6rem; margin: 0 0 0.75rem; line-height: 1.2; }
+  p { margin: 0 0 1rem; } section { margin-top: 3.5rem; max-width: 52rem; }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 0.35rem 1.5rem; margin: 1.5rem 0; } dt { color: #b9b4b4; } dd { margin: 0; font-weight: 500; }
+  figure { margin: 0; } figure img { width: 100%; height: auto; display: block; } figcaption { color: #b9b4b4; font-size: 0.9rem; margin-top: 0.75rem; } a { color: inherit; }
+  .sound { display: flex; gap: 1rem; align-items: center; margin-top: 1.75rem; } .sound p { margin: 0; font-size: 0.95rem; color: #b9b4b4; line-height: 1.4; }
+  button { background: #fff; color: #000; border: 0; border-radius: 6px; padding: 0.6rem 1.1rem; font-weight: 500; white-space: nowrap; } button:hover, button[aria-pressed="true"] { background: #ffb14a; }
+  .scroll { overflow-x: auto; margin-bottom: 1rem; } table { border-collapse: collapse; width: 100%; } th, td { text-align: left; padding: 0.7rem 1.25rem 0.7rem 0; border-bottom: 1px solid #3a3636; font-variant-numeric: tabular-nums; } th { color: #b9b4b4; font-weight: 400; }
+  .guess { white-space: nowrap; } .guess button { padding: 0.35rem 0.9rem; margin-right: 0.5rem; } tr.right .guess { color: #8fe388; } tr.wrong .guess { color: #ff9a8a; }
+  form { margin-top: 3rem; } label { display: block; margin-bottom: 1rem; } input { display: block; font: inherit; color: #fff; background: #1f1c1c; border: 1px solid #6b6565; border-radius: 6px; padding: 0.5rem 0.75rem; margin-top: 0.3rem; width: 12rem; } output { margin-left: 1rem; font-weight: 700; } form p { margin-top: 1rem; color: #b9b4b4; font-size: 1rem; }
+  @media (max-width: 900px) { .intro { grid-template-columns: minmax(0, 1fr); } figure { order: -1; max-width: 18rem; } }
+  @media (max-width: 760px) { .space { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; } nav { display: flex; overflow-x: auto; padding: 0.4rem; } nav a { border: 0; padding: 0.5rem 0.8rem; gap: 0.5rem; } .sound { flex-direction: column; align-items: flex-start; } }
+</style>
+
+<script>
+  import { hazardous } from "../../../public/orbits/orbit.js";
+  document.querySelector(".space nav [aria-current]")!.scrollIntoView({ block: "nearest", inline: "center" });
+  const audio = document.querySelector<HTMLAudioElement>("#audio"), listen = document.querySelector("#listen");
+  listen?.addEventListener("click", () => { if (audio!.paused) audio!.play(); else { audio!.pause(); audio!.currentTime = 0; } });
+  for (const event of ["play", "pause", "ended"]) audio?.addEventListener(event, () => listen!.setAttribute("aria-pressed", String(!audio!.paused)));
+
+  let left = document.querySelectorAll("tr[data-yes]").length;
+  for (const row of document.querySelectorAll<HTMLElement>("tr[data-yes]")) for (const button of row.querySelectorAll("button")) button.addEventListener("click", () => {
+    const yes = row.dataset.yes === "true", right = (button.textContent === "Yes") === yes;
+    row.className = right ? "right" : "wrong";
+    row.querySelector(".guess")!.textContent = `${right ? "Right" : "Not quite"}: ${yes ? "yes, it is" : "no, it is not"}`;
+    if (!--left) document.getElementById("lesson")!.hidden = false;
+  });
+  const value = (id: string) => Number((document.getElementById(id) as HTMLInputElement).value);
+  document.getElementById("check")?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    document.getElementById("answer")!.textContent = hazardous(value("gap") / 149.5978707, value("H")) ? "Potentially hazardous" : "Not hazardous";
+  });
+</script>
