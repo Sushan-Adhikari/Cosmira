@@ -1,14 +1,16 @@
 import { MASS, at, between, closest, orbit, place, toDate, toJd } from './orbit.js';
 
-const $ = id => document.getElementById(id), AU = 149597870.7, TAU = 2 * Math.PI, INK = '#35102a', LIGHT = '#fff2c4';
+const $ = id => document.getElementById(id), AU = 149597870.7, TAU = 2 * Math.PI, SOFT = '#b9b4b4', SUN = '#ffb14a';
 const [{ bodies }, swarm, passes] = await Promise.all(['bodies', 'swarm', 'passes'].map(async f => (await fetch(`data/${f}.json`)).json())).catch(e => {
   $('lead').textContent = 'The orbits could not be loaded. Check your connection and reload the page.';
   throw e;
 });
 $('lead').textContent = 'Where the planets are on'; document.body.classList.remove('loading');
 const FIRST = toJd(new Date('2000-01-01')), LAST = toJd(new Date('2065-12-31')), swarmOrbits = swarm.rows.map(r => orbit(r.slice(0, 6)));
-// colour, size on the screen, radius in km, time round the Sun in days (NASA planetary fact sheet)
-const PLANETS = { Mercury: ['#8d6b5d', 5, 2439.7, 87.969], Venus: ['#fff', 8, 6051.8, 224.701], Earth: ['#2b59d9', 11, 6371, 365.256], Mars: ['#c8321f', 7, 3389.5, 686.98], Jupiter: ['#a4552b', 17, 69911, 4332.59], Saturn: ['#7a4a86', 14, 58232, 10759.22], Uranus: ['#1d8a8a', 11, 25362, 30685.4], Neptune: ['#23408f', 11, 24622, 60189] };
+// colour until the photo is there, size on the screen, radius in km, time round the Sun in days (NASA planetary fact sheet)
+const PLANETS = { Mercury: ['#9c948f', 6, 2439.7, 87.969], Venus: ['#d9cfc0', 9, 6051.8, 224.701], Earth: ['#5b82c4', 12, 6371, 365.256], Mars: ['#c0733f', 8, 3389.5, 686.98], Jupiter: ['#b3a08c', 18, 69911, 4332.59], Saturn: ['#d3bf8c', 14, 58232, 10759.22], Uranus: ['#a6dbe0', 12, 25362, 30685.4], Neptune: ['#4a6ee0', 12, 24622, 60189] };
+// the photos that the other pages use
+const PHOTOS = Object.fromEntries(['Sun', ...Object.keys(PLANETS)].map(name => { const i = new Image(); i.onload = () => ask(); i.src = `../media/planets/${name.toLowerCase()}.webp`; return [name, i]; }));
 const STORY = {
   Mercury: 'The smallest planet, with the shortest year.', Venus: 'Almost the size of Earth, and hotter than Mercury, because its thick air keeps the heat in.', Earth: 'The months around the edge stay still. Earth passes them once a year, so it points at the date.', Mars: 'Its year is almost twice as long as ours, so Earth overtakes it about every 26 months. That is when spacecraft set off.',
   Jupiter: 'It weighs more than all the other planets together.', Saturn: 'Its rings are mostly pieces of ice.', Uranus: 'It lies on its side, so each pole has about 42 years of sunlight and then 42 years of night.', Neptune: 'It was found in 1846 and has been round the Sun only once since then.',
@@ -25,6 +27,12 @@ let now = Math.min(LAST, Date.now() / 864e5 + 2440587.5), chosen = 'Earth', far 
 const canvas = $('sky'), pen = canvas.getContext('2d');
 const ask = () => { if (!waiting) { waiting = true; requestAnimationFrame(draw); } };
 const screen = p => [size.x + p[0] / shown * size.r, size.y - p[1] / shown * size.r];
+function photo(name, x, y, r, colour) {
+  const i = PHOTOS[name];
+  if (!i.naturalWidth) return disc(x, y, r, colour);
+  if (name === 'Saturn') { const w = r * 4.4, h = w * i.naturalHeight / i.naturalWidth; pen.globalCompositeOperation = 'lighten'; pen.drawImage(i, x - w / 2, y - h / 2, w, h); pen.globalCompositeOperation = 'source-over'; return; } // the photo has the rings, on black
+  pen.save(); pen.beginPath(); pen.arc(x, y, r, 0, TAU); pen.clip(); pen.drawImage(i, x - r, y - r, 2 * r, 2 * r); pen.restore();
+}
 const disc = (x, y, r, colour) => { pen.fillStyle = colour; pen.beginPath(); pen.arc(x, y, r, 0, TAU); pen.fill(); };
 function ring(o, colour, width, dash = []) {
   pen.strokeStyle = colour; pen.lineWidth = width; pen.setLineDash(dash); pen.beginPath();
@@ -44,41 +52,43 @@ function draw(time) {
   const { w, h, r, x, y, band } = size;
   pen.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
   pen.clearRect(0, 0, w, h);
-  disc(x, y, r + band, INK); disc(x, y, r, '#ffc173');
+  disc(x, y, r + band, '#1f1c1c'); disc(x, y, r, '#000');
+  const glow = pen.createRadialGradient(x, y, 0, x, y, r * 0.55); // sunlight
+  glow.addColorStop(0, '#ffb14a40'); glow.addColorStop(0.35, '#ffb14a14'); glow.addColorStop(1, '#ffb14a00'); disc(x, y, r, glow);
   // the ring of months: each starts where Earth is on its first day
   const earth = body('Earth'), year = toDate(now).getUTCFullYear(), angle = p => Math.atan2(p[1], p[0]);
-  pen.textAlign = 'center'; pen.textBaseline = 'middle'; pen.font = `500 ${Math.max(11, band * 0.5)}px Gabarito, sans-serif`;
+  pen.textAlign = 'center'; pen.textBaseline = 'middle'; pen.font = `500 ${Math.max(11, band * 0.5)}px Roboto, sans-serif`;
   for (let m = 0; m < 12; m++) {
     const a = angle(where(earth, toJd(Date.UTC(year, m, 1)))), mid = angle(where(earth, toJd(Date.UTC(year, m, 15))));
-    pen.strokeStyle = LIGHT; pen.lineWidth = 1.5; pen.beginPath(); pen.moveTo(x + Math.cos(a) * r, y - Math.sin(a) * r); pen.lineTo(x + Math.cos(a) * (r + band), y - Math.sin(a) * (r + band)); pen.stroke();
-    pen.save(); pen.translate(x + Math.cos(mid) * (r + band / 2), y - Math.sin(mid) * (r + band / 2)); pen.rotate(Math.sin(mid) > 0 ? Math.PI / 2 - mid : -Math.PI / 2 - mid); pen.fillStyle = LIGHT;
+    pen.strokeStyle = '#000'; pen.lineWidth = 2; pen.beginPath(); pen.moveTo(x + Math.cos(a) * r, y - Math.sin(a) * r); pen.lineTo(x + Math.cos(a) * (r + band), y - Math.sin(a) * (r + band)); pen.stroke();
+    pen.save(); pen.translate(x + Math.cos(mid) * (r + band / 2), y - Math.sin(mid) * (r + band / 2)); pen.rotate(Math.sin(mid) > 0 ? Math.PI / 2 - mid : -Math.PI / 2 - mid); pen.fillStyle = m === toDate(now).getUTCMonth() ? SUN : SOFT;
     pen.fillText(new Date(Date.UTC(2001, m, 1)).toLocaleDateString('en', { month: r < 230 ? 'short' : 'long', timeZone: 'UTC' }), 0, 1); pen.restore();
   }
   pen.save(); pen.beginPath(); pen.arc(x, y, r, 0, TAU); pen.clip();
   const points = where(earth, now), hand = angle(points);
-  pen.strokeStyle = '#2b59d9'; pen.lineWidth = 2; pen.beginPath(); pen.moveTo(...screen(points)); pen.lineTo(x + Math.cos(hand) * r, y - Math.sin(hand) * r); pen.stroke();
+  pen.strokeStyle = SUN; pen.lineWidth = 2; pen.beginPath(); pen.moveTo(...screen(points)); pen.lineTo(x + Math.cos(hand) * r, y - Math.sin(hand) * r); pen.stroke();
   if ($('swarm').checked) {
-    pen.fillStyle = '#35102a8c'; pen.beginPath();
+    pen.fillStyle = '#cfc6c08c'; pen.beginPath();
     const s = shown > 10 ? 0.6 : 1.1;
     for (const o of swarmOrbits) { const [px, py] = screen(place(o, now)); pen.moveTo(px + s, py); pen.arc(px, py, s, 0, TAU); }
     pen.fill();
   }
-  for (const name in PLANETS) ring(path(body(name), now), '#35102a52', 1.5);
+  for (const name in PLANETS) ring(path(body(name), now), '#ffffff38', 1.25);
   const focus = body(chosen);
-  ring(path(focus, now), PLANETS[chosen]?.[0] === '#fff' ? '#fff' : PLANETS[chosen]?.[0] ?? INK, 3);
-  disc(x, y, Math.max(7, r * Math.min(0.055, 0.09 / Math.sqrt(shown))), LIGHT);
+  ring(path(focus, now), SUN, 2.5);
+  photo('Sun', x, y, Math.max(8, r * Math.min(0.06, 0.1 / Math.sqrt(shown))), SUN);
   spots = [];
-  const label = (text, px, py, bold) => { pen.font = `${bold ? 700 : 500} ${bold ? 17 : 15}px Gabarito, sans-serif`; pen.textAlign = 'left'; pen.lineWidth = 4; pen.strokeStyle = '#ffc173'; pen.lineJoin = 'round'; pen.strokeText(text, px, py); pen.fillStyle = INK; pen.fillText(text, px, py); };
+  const label = (text, px, py, bold) => { pen.font = `${bold ? 700 : 500} ${bold ? 17 : 15}px Roboto, sans-serif`; pen.textAlign = 'left'; pen.lineWidth = 4; pen.strokeStyle = '#000000b3'; pen.lineJoin = 'round'; pen.strokeText(text, px, py); pen.fillStyle = bold ? '#fff' : '#d8d2d2'; pen.fillText(text, px, py); };
   const order = [...bodies.filter(b => b.kind !== 'planet' && ($('swarm').checked || b.kind === 'comet' || b === focus)), ...bodies.filter(b => b.kind === 'planet'), focus];
   for (const b of new Set(order.reverse())) spots.push({ b, at: screen(where(b, now)) });
   for (const { b, at: [px, py] } of spots.toReversed()) {
     if (Math.hypot(px - x, py - y) > r) continue;
     const planet = PLANETS[b.name], small = shown > 10 && ['Mercury', 'Venus', 'Earth', 'Mars'].includes(b.name) ? 0.35 : shown > 3 && planet?.[1] < 12 ? 0.6 : 1;
-    if (planet) { disc(px, py, planet[1] * small * Math.min(1, r / 260 * 0.4 + 0.6), planet[0]); if (b.name === 'Saturn') { pen.strokeStyle = planet[0]; pen.lineWidth = 3; pen.beginPath(); pen.ellipse(px, py, planet[1] * 1.7, planet[1] * 0.6, -0.35, 0, TAU); pen.stroke(); } if (b === focus || shown < 3 || (shown > 10 ? planet[2] > 2e4 : planet[2] > 6e3)) label(b.name, px + planet[1] * small + 6, py, b === focus); }
+    if (planet) { photo(b.name, px, py, planet[1] * small * Math.min(1, r / 260 * 0.4 + 0.6), planet[0]); if (b === focus || shown < 3 || (shown > 10 ? planet[2] > 2e4 : planet[2] > 6e3)) label(b.name, px + planet[1] * small * (b.name === 'Saturn' ? 2.2 : 1) + 6, py, b === focus); }
     else if (b.kind === 'comet') { // the tail points away from the Sun
-      const d = Math.hypot(px - x, py - y) || 1, t = shown > 10 && b !== focus ? 12 : 26; pen.strokeStyle = LIGHT; pen.lineWidth = 5; pen.lineCap = 'round'; pen.beginPath(); pen.moveTo(px, py); pen.lineTo(px + (px - x) / d * t, py + (py - y) / d * t); pen.stroke(); pen.lineCap = 'butt';
-      disc(px, py, shown > 10 && b !== focus ? 3 : 5, INK); if (b === focus || shown < 10) label(b.name, px + 9, py - 9, b === focus);
-    } else { disc(px, py, b === focus ? 6 : shown > 10 ? 1.2 : 3, INK); if (b === focus) label(b.name, px + 10, py, true); }
+      const d = Math.hypot(px - x, py - y) || 1, t = shown > 10 && b !== focus ? 12 : 26; { const tail = pen.createLinearGradient(px, py, px + (px - x) / d * t, py + (py - y) / d * t); tail.addColorStop(0, '#cfe6ff'); tail.addColorStop(1, '#cfe6ff00'); pen.strokeStyle = tail; } pen.lineWidth = 4; pen.lineCap = 'round'; pen.beginPath(); pen.moveTo(px, py); pen.lineTo(px + (px - x) / d * t, py + (py - y) / d * t); pen.stroke(); pen.lineCap = 'butt';
+      disc(px, py, shown > 10 && b !== focus ? 2.5 : 4, '#e8f3ff'); if (b === focus || shown < 10) label(b.name, px + 9, py - 9, b === focus);
+    } else { disc(px, py, b === focus ? 5 : shown > 10 ? 1.2 : 2.5, b === focus ? SUN : '#e9ddd0'); if (b === focus) label(b.name, px + 10, py, true); }
   }
   pen.restore();
   words();

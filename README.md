@@ -37,7 +37,7 @@ The site is made with [Astro](https://astro.build) and plain CSS and JavaScript.
 src/pages/            Home, Explore, Spaces and Quiz
 src/data/space.ts     the texts and facts
 src/style.css         the 3D model
-public/orbits/        Real orbits (no build step); orbit.js has the astronomy
+public/orbits/        draws Real orbits (src/pages/orbits.astro); orbit.js has the astronomy
 tools/                download orbits from JPL, cut the planets out of NASA's photos
 legacy/               the neural network from 2024
 ```
