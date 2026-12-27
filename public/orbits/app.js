@@ -1,7 +1,11 @@
 import { MASS, at, between, closest, orbit, place, toDate, toJd } from './orbit.js';
 
 const $ = id => document.getElementById(id), AU = 149597870.7, TAU = 2 * Math.PI, INK = '#35102a', LIGHT = '#fff2c4';
-const [{ bodies }, swarm, passes] = await Promise.all(['bodies', 'swarm', 'passes'].map(async f => (await fetch(`data/${f}.json`)).json()));
+const [{ bodies }, swarm, passes] = await Promise.all(['bodies', 'swarm', 'passes'].map(async f => (await fetch(`data/${f}.json`)).json())).catch(e => {
+  $('lead').textContent = 'The orbits could not be loaded. Check your connection and reload the page.';
+  throw e;
+});
+$('lead').textContent = 'Where the planets are on'; document.body.classList.remove('loading');
 const FIRST = toJd(new Date('2000-01-01')), LAST = toJd(new Date('2065-12-31')), swarmOrbits = swarm.rows.map(r => orbit(r.slice(0, 6)));
 // colour, size on the screen, radius in km, time round the Sun in days (NASA planetary fact sheet)
 const PLANETS = { Mercury: ['#8d6b5d', 5, 2439.7, 87.969], Venus: ['#fff', 8, 6051.8, 224.701], Earth: ['#2b59d9', 11, 6371, 365.256], Mars: ['#c8321f', 7, 3389.5, 686.98], Jupiter: ['#a4552b', 17, 69911, 4332.59], Saturn: ['#7a4a86', 14, 58232, 10759.22], Uranus: ['#1d8a8a', 11, 25362, 30685.4], Neptune: ['#23408f', 11, 24622, 60189] };

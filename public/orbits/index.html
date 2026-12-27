@@ -9,12 +9,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="app.js"><link rel="modulepreload" href="orbit.js">
+<link rel="preload" as="fetch" crossorigin href="data/bodies.json"><link rel="preload" as="fetch" crossorigin href="data/swarm.json"><link rel="preload" as="fetch" crossorigin href="data/passes.json">
 </head>
-<body>
+<body class="loading">
 <main>
   <div class="side">
     <h1><a href="../"><img src="logo.svg" alt="" width="44" height="44">Cosmira</a></h1>
-    <p class="lead">Where the planets are on</p>
+    <p class="lead" id="lead" role="status">Loading the orbits</p>
     <p id="date" aria-live="off"></p>
     <p id="hint">Drag Earth, or the ring of months, to change the date.</p>
     <div class="row"><button id="play">Play</button><button id="today">Today</button><label class="pick">Date <input type="date" id="pick" min="2000-01-01" max="2065-12-31"></label></div>
