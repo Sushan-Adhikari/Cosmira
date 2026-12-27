@@ -2,7 +2,7 @@
 import "../site.css";
 const { title, bodyClass = "", description = "Explore the solar system: a 3D model, a page for every planet, and a quiz." } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
-const links = [["Home", ""], ["Explore", "explore/"], ["Spaces", "space/sun/"], ["Quiz", "quiz/"], ["Real orbits", "orbits/"]];
+const links = [["Home", ""], ["Explore", "explore/"], ["Spaces", "space/sun/"], ["Quiz", "quiz/"], ["Real orbits", "orbits/"], ["How it works", "how/"]];
 const here = Astro.url.pathname.replace(/\/?$/, "/");
 const open = (to: string) => (to.startsWith("space/") ? here.startsWith(base + "space/") : here === base + to);
 ---

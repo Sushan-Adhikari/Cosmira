@@ -1,17 +1,18 @@
 // Where things are. Distances in astronomical units, times in Julian days, angles in degrees.
 const RAD = Math.PI / 180, DAY = 0.01720209895; // the Sun's pull, as Gauss wrote it down: radians a day at 1 au
 
-/** Eccentric anomaly from mean anomaly: M = E - e sin E. Newton's method, kept inside an interval that holds the answer. */
-export function kepler(M, e) {
+/** Eccentric anomaly from mean anomaly: M = E - e sin E. Newton's method, kept inside an interval that holds the answer. Every guess is added to `guesses`. */
+export function kepler(M, e, guesses) {
   M = ((M + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
   let low = M < 0 ? -Math.PI : 0, high = M < 0 ? 0 : Math.PI, E = M + e * Math.sin(M) / (1 - e * Math.cos(M) || 1);
-  if (!(E > low && E < high)) E = (low + high) / 2;
+  if (!(E >= low && E <= high)) E = (low + high) / 2;
   for (let i = 0; i < 60; i++) {
     const f = E - e * Math.sin(E) - M;
+    guesses?.push([E, f]);
     if (Math.abs(f) < 1e-13) break;
     if (f > 0) high = E; else low = E;
     const next = E - f / (1 - e * Math.cos(E));
-    E = next > low && next < high ? next : (low + high) / 2;
+    E = next >= low && next <= high ? next : (low + high) / 2;
   }
   return E;
 }
@@ -42,5 +43,9 @@ export function closest(sets, jd) {
 export const between = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 export const toDate = jd => new Date((jd - 2440587.5) * 864e5);
 export const toJd = date => date / 864e5 + 2440587.5;
+/** How fast something on an orbit of size a (au) moves at a distance r from the Sun, in km/s. */
+export const speedAt = (r, a) => DAY * Math.sqrt(2 / r - 1 / a) * 149597870.7 / 86400;
+/** How wide an asteroid is, in metres, from its brightness H, if it reflects this share of the light. */
+export const width = (H, reflects = 0.14) => 1329000 / Math.sqrt(reflects) * 10 ** (-H / 5);
 /** NASA's rule for "potentially hazardous": an orbit that comes within 0.05 au of Earth's, and brightness 22 or brighter (about 140 m). */
 export const hazardous = (gap, brightness) => gap <= 0.05 && brightness <= 22;

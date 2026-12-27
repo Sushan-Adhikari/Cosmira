@@ -14,6 +14,7 @@ Explore the solar system in the browser: a moving 3D model, a page for every pla
 - **Spaces** has a page for the Sun, each planet and comets, with a NASA photo, the main facts and a sound. On the Earth page you can decide which asteroids are hazardous and check any other asteroid.
 - **Quiz** has eight questions and two minutes on the clock.
 - **Real orbits** shows where everything really is on any day from 2000 to 2065. Drag Earth around the Sun to change the date.
+- **How it works** lets you play with an orbit, shows how Kepler's equation is solved guess by guess, and explains when an asteroid counts as hazardous.
 
 | A planet page | Real orbits |
 |---|---|
@@ -34,7 +35,7 @@ npm run build    # writes the finished site to dist/
 The site is made with [Astro](https://astro.build) and plain CSS and JavaScript. Every push to `main` is tested, built and published by GitHub Actions.
 
 ```
-src/pages/            Home, Explore, Spaces and Quiz
+src/pages/            Home, Explore, Spaces, Quiz and How it works
 src/data/space.ts     the texts and facts
 src/style.css         the 3D model
 public/orbits/        draws Real orbits (src/pages/orbits.astro); orbit.js has the astronomy

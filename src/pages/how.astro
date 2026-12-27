@@ -1,0 +1,89 @@
+---
+// The two experiments are drawn by public/orbits/how.js with the same astronomy as Real orbits.
+import Layout from "../layouts/layout.astro";
+import "../how.css";
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+---
+
+<Layout title="How it works" description="How one equation from 1609 tells where a planet is on any day, how we checked it against NASA, and when an asteroid counts as hazardous.">
+  <main class="how">
+    <h1>How do we know where a planet is?</h1>
+    <p class="lead">Nobody measures it each day. Six numbers describe an orbit, and one equation turns a date into a place on it. This page shows the way from one to the other.</p>
+
+    <section class="wide">
+      <svg id="ellipse" viewBox="0 0 640 520" role="img" aria-label="An orbit with twelve slices of equal area. The planet moves fast near the Sun and slowly far from it."></svg>
+      <div>
+        <h2>Fast when it is close</h2>
+        <p>An orbit is an ellipse, and the Sun is not in its middle. Kepler found that the line from the Sun to a planet sweeps the same area in the same time. So each of the twelve slices is a twelfth of the year. They have different shapes, and the same area.</p>
+        <fieldset id="shape"><legend>Orbit of</legend></fieldset>
+        <label for="when">Time since it was closest to the Sun</label>
+        <input id="when" type="range" min="0" max="360" step="0.5" value="60">
+        <button id="go">Play</button>
+        <dl><dt>Speed</dt><dd id="speed"></dd><dt>From the Sun</dt><dd id="from"></dd></dl>
+      </div>
+    </section>
+
+    <section class="wide turn">
+      <div>
+        <h2>The equation without a solution</h2>
+        <p>The time gives an angle <i>M</i> that grows evenly. For the place we need another angle, <i>E</i>, measured from the middle of the ellipse. Kepler’s equation connects them, where <i>e</i> says how long and thin the orbit is:</p>
+        <math display="block"><mi>M</mi><mo>=</mo><mi>E</mi><mo>−</mo><mi>e</mi><mspace width="0.2em"/><mi>sin</mi><mspace width="0.15em"/><mi>E</mi></math>
+        <p>It cannot be solved for <i>E</i> with ordinary functions. So the page guesses, looks how wrong the guess is, and corrects it. This is Newton’s method:</p>
+        <math display="block"><msub><mi>E</mi><mtext>new</mtext></msub><mo>=</mo><mi>E</mi><mo>−</mo><mfrac><mrow><mi>E</mi><mo>−</mo><mi>e</mi><mspace width="0.2em"/><mi>sin</mi><mspace width="0.15em"/><mi>E</mi><mo>−</mo><mi>M</mi></mrow><mrow><mn>1</mn><mo>−</mo><mi>e</mi><mspace width="0.2em"/><mi>cos</mi><mspace width="0.15em"/><mi>E</mi></mrow></mfrac></math>
+      </div>
+      <div><p id="for" role="status"></p><table><thead><tr><th>Guess</th><th>E</th><th>Off by</th></tr></thead><tbody id="guesses"></tbody></table><p>For most planets the second or third guess is already right. A comet on a long orbit can need a few more.</p></div>
+    </section>
+
+    <section>
+      <h2>From the angle to a place</h2>
+      <p>With <i>a</i> for the size of the orbit, the place on the flat ellipse is</p>
+      <math display="block"><mi>x</mi><mo>=</mo><mi>a</mi><mo stretchy="false">(</mo><mi>cos</mi><mspace width="0.15em"/><mi>E</mi><mo>−</mo><mi>e</mi><mo stretchy="false">)</mo><mo>,</mo><mspace width="0.8em"/><mi>y</mi><mo>=</mo><mi>a</mi><msqrt><mrow><mn>1</mn><mo>−</mo><msup><mi>e</mi><mn>2</mn></msup></mrow></msqrt><mspace width="0.2em"/><mi>sin</mi><mspace width="0.15em"/><mi>E</mi></math>
+      <p>Three more angles say how this ellipse lies in space: how far it is tilted, in which direction, and where its closest point is.</p>
+      <ol class="way"><li><b>A date</b>that you choose</li><li><b>M</b>the time as an angle</li><li><b>E</b>Kepler’s equation</li><li><b>x and y</b>on the ellipse</li><li><b>Turned</b>by three angles</li><li><b>On the screen</b></li></ol>
+    </section>
+
+    <section class="wide turn">
+      <div>
+        <h2>Far away means slow</h2>
+        <p>The size of an orbit also fixes the length of its year <i>T</i>. With distances in Earth’s distance and times in Earth’s years, it is</p>
+        <math display="block"><msup><mi>T</mi><mn>2</mn></msup><mo>=</mo><msup><mi>a</mi><mn>3</mn></msup></math>
+        <p>Neptune is 30 times as far away as we are, so its year is √(30 × 30 × 30), about 164 of ours. The exact distance gives 165.</p>
+      </div>
+      <table id="years"><thead><tr><th>Planet</th><th>Distance a</th><th>√a³</th><th>Real year</th></tr></thead><tbody><tr><td>Mercury</td><td>0.387</td><td>0.241</td><td>0.241</td></tr><tr><td>Venus</td><td>0.723</td><td>0.615</td><td>0.615</td></tr><tr><td>Mars</td><td>1.524</td><td>1.881</td><td>1.881</td></tr><tr><td>Jupiter</td><td>5.203</td><td>11.87</td><td>11.86</td></tr></tbody></table>
+    </section>
+
+    <section>
+      <h2>Is it right?</h2>
+      <p>The planets also pull on each other, so an orbit slowly changes. We take the six numbers from NASA’s Jet Propulsion Laboratory anew for every year. To check them, we compared 64 places of the planets with JPL’s own, for days about halfway between two sets, where the error is largest.</p>
+      <p class="big">Usually 9,500 km off</p>
+      <p>That is less than the width of Earth, on orbits of up to 4.5 billion km. The worst case was Saturn in 2060, with 72,000 km. The 3D model in Explore is different. There, planets move in circles, and sizes and distances are changed so that you can see them all.</p>
+    </section>
+
+    <section class="wide">
+      <div class="rule">
+        <ol><li id="near"><b>Does its orbit come within 7.5 million km of ours?</b></li><li id="large"><b>Is its brightness 22 or lower?</b></li><li id="verdict" role="status"></li></ol>
+      </div>
+      <div>
+        <h2>When is an asteroid hazardous?</h2>
+        <p>NASA uses a rule with two numbers. The second one is a brightness, because most asteroids are only a dot. From it, and the share <i>p</i> of light that a rock reflects, follows a width:</p>
+        <math display="block"><mi>D</mi><mo>=</mo><mfrac><mn>1329</mn><msqrt><mi>p</mi></msqrt></mfrac><mspace width="0.2em"/><msup><mn>10</mn><mrow><mo>−</mo><mi>H</mi><mo>/</mo><mn>5</mn></mrow></msup><mspace width="0.4em"/><mtext>km</mtext></math>
+        <label for="gap">Closest to our orbit <output id="gap-out"></output></label><input id="gap" type="range" min="0" max="15" step="0.1" value="3">
+        <label for="bright">Brightness H <output id="bright-out"></output></label><input id="bright" type="range" min="15" max="27" step="0.1" value="19">
+      </div>
+    </section>
+
+    <section>
+      <h2>The neural network that was not needed</h2>
+      <p>At the hackathon we trained a small neural network to find hazardous asteroids. It was right for all 37 test asteroids, and that sounded great. But look at the 185 that we had:</p>
+      <div class="dots" role="img" aria-label="185 dots, of which 11 are hazardous"></div>
+      <p>Only the 11 orange ones are hazardous. A program that always says “no” is right for 174 of 185, which is 94%. And the answer already follows from the rule above, so there was nothing to learn. Today the site uses the rule. The old notebook is still in the <a href="https://github.com/Sushan-Adhikari/Cosmira/tree/main/legacy">code</a>.</p>
+    </section>
+
+    <section class="last">
+      <h2>What we would add next</h2>
+      <ul><li><b>Trips.</b> When to leave for Mars, how long it takes, and why you have to wait 26 months for the next chance.</li><li><b>Moons.</b> They follow the same equation around their planets.</li><li><b>Close flybys.</b> Near Earth an asteroid changes its path. This needs small steps in time instead of one equation.</li></ul>
+      <p><a class="button" href={`${base}orbits/`}>See the real orbits</a></p>
+    </section>
+  </main>
+  <script is:inline type="module" src={`${base}orbits/how.js`}></script>
+</Layout>

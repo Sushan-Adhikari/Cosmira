@@ -1,0 +1,71 @@
+/* How it works: the same dark sky, one idea after the other */
+body { font-size: 1.15rem; line-height: 1.6; }
+.how { width: min(1180px, 100% - 2rem); margin: auto; padding-bottom: 5rem; }
+.how h1 { font-size: clamp(2.2rem, 5.5vw, 4rem); line-height: 1.08; margin: 4rem 0 1.25rem; max-width: 15ch; }
+.how .lead { font-size: 1.35rem; color: #d5dbe5; }
+.how p { max-width: 62ch; margin: 0 0 1rem; color: #cfcaca; }
+.how h2 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 0.8rem; }
+.how section { padding-top: 5.5rem; }
+.how section > :last-child { margin-bottom: 0; }
+.wide { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem 4rem; align-items: center; }
+.wide > * { min-width: 0; }
+.how a { color: #ffb14a; }
+.how math { font-size: 1.6rem; width: fit-content; max-width: 100%; overflow-x: auto; overflow-y: hidden; margin: 0.5rem 0 1.25rem; color: #fff; }
+svg { display: block; width: 100%; }
+#ellipse .slice { fill: #201c1a; }
+#ellipse .slice:nth-of-type(odd) { fill: #3b2f22; }
+#ellipse .now { fill: #ffb14a66; }
+#ellipse .path { fill: none; stroke: #8f8888; stroke-width: 1.5; }
+#ellipse line { stroke: #ffb14a; stroke-width: 2; }
+fieldset { border: 0; padding: 0; margin: 0 0 1rem; display: flex; flex-wrap: wrap; gap: 0.25rem; }
+legend, .how label { color: #b9b4b4; }
+fieldset label { cursor: pointer; }
+fieldset input { position: absolute; opacity: 0; }
+fieldset span { display: block; padding: 0.3rem 0.8rem; border-radius: 6px; }
+fieldset span:hover { background: #2b2828; }
+fieldset input:checked + span { background: #ffb14a; color: #000; font-weight: 500; }
+fieldset input:focus-visible + span { outline: 3px solid #ffb14a; outline-offset: 3px; }
+.how input[type="range"] { display: block; width: 100%; max-width: 30rem; accent-color: #ffb14a; height: 2rem; margin: 0 0 0.6rem; }
+.how output { color: #fff; font-weight: 500; margin-left: 0.4rem; }
+#go, .button { background: #fff; color: #000 !important; border: 0; border-radius: 6px; padding: 0.55rem 1.2rem; font-weight: 500; text-decoration: none; display: inline-block; }
+#go:hover, .button:hover { background: #ffb14a; }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 0.2rem 1.25rem; margin: 1rem 0 0; }
+dt { color: #b9b4b4; }
+dd { margin: 0; font-weight: 500; font-variant-numeric: tabular-nums; }
+table { border-collapse: collapse; width: 100%; margin-bottom: 1rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 0.5rem 1rem 0.5rem 0; border-bottom: 1px solid #3a3636; }
+th { color: #b9b4b4; font-weight: 400; }
+#guesses tr:last-child td { color: #ffb14a; }
+.way { list-style: none; margin: 2rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); position: relative; }
+.way::before { content: ""; position: absolute; left: 0.5rem; right: 8%; top: 0.5rem; border-top: 1.5px solid #8f8888; }
+.way li { position: relative; padding: 1.7rem 0.75rem 0 0; color: #b9b4b4; line-height: 1.4; }
+.way li::before { content: ""; position: absolute; top: 0; left: 0; width: 1.05rem; height: 1.05rem; border-radius: 50%; background: #d3bf8c; }
+.way li:nth-child(even)::before { background: #7f9fce; }
+.way li:last-child::before { background: #ffb14a; }
+.way b { display: block; color: #fff; }
+.how .big { font-size: clamp(1.9rem, 4.5vw, 3rem); font-weight: 700; color: #ffb14a; line-height: 1.15; margin: 1.5rem 0; }
+.rule ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2.2rem; }
+.rule li { border: 1.5px solid #6b6565; border-radius: 8px; padding: 1rem 1.25rem; position: relative; line-height: 1.4; }
+.rule li b { display: block; }
+.rule li + li::before { content: ""; position: absolute; left: 2rem; top: -2.2rem; height: 2.1rem; border-left: 1.5px solid #8f8888; }
+.rule .yes { border-color: #ffb14a; }
+.rule .off { opacity: 0.45; }
+#verdict { font-weight: 700; font-size: 1.25rem; }
+#verdict.yes { background: #ffb14a; color: #000; }
+.dots { display: flex; flex-wrap: wrap; gap: 6px; max-width: 46rem; margin: 1.5rem 0; }
+.dots i { width: 13px; height: 13px; border-radius: 50%; background: #5a5454; }
+.dots i.hazard { background: #ffb14a; }
+.how ul { padding-left: 1.2rem; max-width: 62ch; color: #cfcaca; }
+.how .last li { margin-bottom: 0.6rem; }
+@media (max-width: 860px) {
+  .wide { grid-template-columns: minmax(0, 1fr); }
+  .rule { order: 1; }
+  .how h1 { margin-top: 2rem; }
+  .how section { padding-top: 4rem; }
+  .how math { font-size: 1.25rem; }
+  .way { grid-template-columns: 1fr; gap: 0.9rem; }
+  .way::before { left: 0.5rem; right: auto; top: 0.5rem; bottom: 1.5rem; border-top: 0; border-left: 1.5px solid #8f8888; }
+  .way li { padding: 0 0 0 2rem; }
+  .way li::before { top: 0.25rem; }
+  th, td { padding-right: 0.6rem; }
+}

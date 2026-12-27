@@ -11,6 +11,9 @@ const AU = 149597870.7;
 test("Kepler's equation is solved for every shape of orbit", () => {
   for (const e of [0, 0.01, 0.5, 0.9, 0.967, 0.9951, 0.9999]) for (let M = -3.14; M < 3.14; M += 0.01) { const E = kepler(M, e); assert.ok(Math.abs(E - e * Math.sin(E) - M) < 1e-11, `${e} ${M}`); }
 });
+test('ten guesses are enough, whatever the time', () => {
+  for (const e of [0, 0.0167, 0.2056, 0.848, 0.968]) for (let d = -180; d <= 180; d += 0.5) { const guesses = []; kepler(d * Math.PI / 180, e, guesses); assert.ok(guesses.length <= 10, `${e} ${d}: ${guesses.length}`); }
+});
 test('a circle takes a quarter of a year for a quarter turn', () => {
   const [x, y] = place(orbit([0, 1, 0, 0, 0, 0]), 365.2568983 / 4);
   assert.ok(Math.abs(x) < 1e-7 && Math.abs(y - 1) < 1e-7);
@@ -43,3 +46,12 @@ test('Apophis is closest to Earth on 13 April 2029', () => {
   assert.equal(best[1], '2029-04-13');
   assert.equal(passes.find(p => p.name.includes('Apophis')).date.slice(0, 11), '2029-Apr-13');
 });
+const { SHAPES } = await import('../public/orbits/shapes.js');
+const { speedAt, width } = await import('../public/orbits/orbit.js');
+test('the orbits on "How it works" are the ones from JPL', () => {
+  for (const [name, [e, a]] of Object.entries(SHAPES)) { const b = bodies.find(b => b.name === name), o = orbit(b.elements[closest(b.elements, toJd(new Date('2026-12-27')))].slice(1)); assert.ok(Math.abs(o.e - e) < 0.002 && Math.abs(o.a / a - 1) < 0.005, `${name} ${o.e} ${o.a}`); }
+});
+test('the speed fits the way that a body really covers in an hour', () => {
+  for (const name of ['Mercury', 'Earth', 'Encke']) { const b = bodies.find(b => b.name === name), o = orbit(b.elements[26].slice(1)); for (const jd of [2461000, 2461033, 2461300]) { const [p, q] = [place(o, jd), place(o, jd + 1 / 24)], km = between(p, q) * AU / 3600, r = (Math.hypot(...p) + Math.hypot(...q)) / 2; assert.ok(Math.abs(km / speedAt(r, o.a) - 1) < 1e-3, `${name} ${km}`); } }
+});
+test('a brightness of 22 is about 140 m', () => assert.ok(Math.abs(width(22) - 141) < 1));

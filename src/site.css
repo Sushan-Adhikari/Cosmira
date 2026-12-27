@@ -10,4 +10,4 @@ body { margin: 0; background: #000; color: #fff; font-family: Roboto, sans-serif
 .top li a[aria-current] { color: #ffb14a; }
 :focus-visible { outline: 3px solid #ffb14a; outline-offset: 3px; }
 button { font: inherit; cursor: pointer; }
-@media (max-width: 640px) { .top { flex-direction: column; gap: 0.5rem; padding: 0.6rem 0.5rem; } .top img { width: 44px; height: 44px; } .top ul { flex-wrap: wrap; justify-content: center; font-size: 15px; } }
+@media (max-width: 640px) { .top { flex-direction: column; gap: 0.5rem; padding: 0.6rem 0.5rem; } .top img { width: 44px; height: 44px; } .top ul { display: grid; grid-template-columns: repeat(3, auto); row-gap: 0.4rem; text-align: center; font-size: 15px; } .top li:nth-child(4) { border: 0; } }
